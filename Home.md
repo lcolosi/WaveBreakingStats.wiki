@@ -1,18 +1,17 @@
 # Code Development Log 
-Here, I will document the changes made to the wave breaking statistic scripts. Additionally, questions/comments concerning data processing, potential mistakes, and possible improvements I can make to the code will be included.  
+Here, I will document the changes made to the wave-breaking statistic scripts. Additionally, questions/comments concerning data processing, potential mistakes, and possible improvements I can make to the code will be included.  
 
 ----
 ### Main.m 
 1. Moved [documentation](https://github.com/lcolosi/WaveBreakingStats/tree/main/src) to the Github repository.
 2. Consolidated plug-and-play parameters to the beginning of the script. 
-3. 
 
 ### TrackSteady.m 
-1. Removed previous approach for averaging heading (adding 360 to values close to wrapping point). Now, the mean angle is computed from the average cosine and sine values of the heading angle. The standard deviation of heading is computed using the Yamartino method. The mean and standard deviation of roll and pitch are computed using simply the mean and standard deviation function built-into matlab (the roll and pitch don't approach the wrapping point).
+1. Removed the previous approach for averaging heading (adding 360 to values close to the wrapping point). Now, the mean angle is computed from the average cosine and sine values of the heading angle. The standard deviation of the heading is computed using the Yamartino method. The mean and standard deviation of roll and pitch are computed using simply the mean and standard deviation function built-in Matlab (the roll and pitch don't approach the wrapping point).
 
-2. Changed code for detecting abrupt changes in angles. Recall that abrupt changes wereoriginaly deteched using two approaches in the code: 
+2. Changed code for detecting abrupt changes in angles. Recall that abrupt changes were originally detected using two approaches in the code: 
 
-    1. The jth roll/pitch/heading observation deviates from the its mean by more than t times its standard deviation plus 1 (for roll and pitch) or 2 (for heading).
+    1. The jth roll/pitch/heading observation deviates from its mean by more than t times its standard deviation plus 1 (for roll and pitch) or 2 (for heading).
 
     2. The jth roll/pitch/heading observation 7 seconds (or whatever is specified by tcheck) away (note: when the jth observation is within 7 seconds, use the time index at the beginning/end of the track) deviates from its mean by more than t times its standard deviation plus 1 (for roll and pitch) or(for heading).
 
