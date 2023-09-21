@@ -20,7 +20,7 @@ Here, I will document the changes made to the wave-breaking statistic scripts. A
     2. For the roll and pitch abrupt changes, the standard deviation of the heading was used for the 7 second criteria. The standard deviations of the roll and pitch respectively are now being used. 
 
 **Questions**
-1. What does the time value represent in the EO files? Is it seconds of the week? 
+1. What does the time value represent in the EO files? Is it seconds of the week? Answer: The EO file reports GPS time. Recall GPS time consists of two quantities: a count of weeks and seconds of the week since 0 hours (midnight) Sunday 6 January 1980. Here, the EO file only reports the seconds of the week. GPS time progresses uniformly such that it does not account for leap seconds. Therefore, at the introduction of each leap second to UTC, it diverges from UTC. As of now, UTC time is 18 seconds ahead of GPS time. For more information, check out this [website](https://aviation.stackexchange.com/questions/90839/what-are-satellite-time-gps-time-and-utc-time). 
 
 **Comment** 
 1. Instead of using the standard deviation of the roll, pitch, and heading to figure out when the plane is turning off the flight line, the gradient of the roll pitch and heading (computed over 5-10 second intervals) may be used.
