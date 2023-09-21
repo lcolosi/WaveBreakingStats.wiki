@@ -1,0 +1,26 @@
+Here, I will document the changes made to the wave-breaking statistic scripts. Additionally, questions/comments concerning data processing, potential mistakes, and possible improvements I can make to the code will be included.  
+
+----
+### Main.m 
+1. Moved [documentation](https://github.com/lcolosi/WaveBreakingStats/tree/main/src) to the Github repository.
+2. Consolidated plug-and-play parameters to the beginning of the script. 
+
+### TrackSteady.m 
+1. Removed the previous approach for averaging heading (adding 360 to values close to the wrapping point). Now, the mean angle is computed from the average cosine and sine values of the heading angle. The standard deviation of the heading is computed using the Yamartino method. The mean and standard deviation of roll and pitch are computed using simply the mean and standard deviation function built-in Matlab (the roll and pitch don't approach the wrapping point).
+
+2. Changed code for detecting abrupt changes in angles. Recall that abrupt changes were originally detected using two approaches in the code: 
+
+    1. The jth roll/pitch/heading observation deviates from its mean by more than t times its standard deviation plus 1 (for roll and pitch) or 2 (for heading).
+
+    2. The jth roll/pitch/heading observation 7 seconds (or whatever is specified by tcheck) away (note: when the jth observation is within 7 seconds, use the time index at the beginning/end of the track) deviates from its mean by more than t times its standard deviation plus 1 (for roll and pitch) or(for heading).
+
+    There seemed to be two mistakes here: 
+    1. There is no reason I can tell for adding 1 or 2 to `t*std`. The addition was removed. 
+    2. For the roll and pitch abrupt changes, the standard deviation of the heading was used for the 7 second criteria. The standard deviations of the roll and pitch respectively are now being used. 
+
+**Questions**
+1. What does the time value represent in the EO files? Is it seconds of the week? Answer: The EO file reports GPS time. Recall GPS time consists of two quantities: a count of weeks and seconds of the week since 0 hours (midnight) Sunday 6 January 1980. Here, the EO file only reports the seconds of the week. GPS time progresses uniformly such that it does not account for leap seconds. Therefore, at the introduction of each leap second to UTC, it diverges from UTC. As of now, UTC time is 18 seconds ahead of GPS time. For more information, check out this [website](https://aviation.stackexchange.com/questions/90839/what-are-satellite-time-gps-time-and-utc-time). 
+
+**Comment** 
+1. Instead of using the standard deviation of the roll, pitch, and heading to figure out when the plane is turning off the flight line, the gradient of the roll pitch and heading (computed over 5-10 second intervals) may be used.
+3. I need to add the tuning parameters within the `trackSteady.m` to the function's arguments so they can be toggled from `Main.m`
