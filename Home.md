@@ -1,3 +1,4 @@
+![](https://airsea.ucsd.edu/wp-content/uploads/sites/10/2019/06/DSC_8090_ed.jpg)
 
 1. [What is wave breaking?](https://github.com/lcolosi/WaveBreakingStats/wiki#what-is-wave-breaking)
 2. [Why is wave breaking in the open ocean important?](https://github.com/lcolosi/WaveBreakingStats/wiki#why-is-wave-breaking-in-the-open-ocean-important)
