@@ -9,3 +9,4 @@
 
 ### How do we observe and quantify wave breaking?
 
+$$W = \int cT\Lambda(c)dc$$
