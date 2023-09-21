@@ -3,9 +3,9 @@
 2. Why is wave breaking in the open ocean important?
 3. How do we observe and quantify wave breaking?
 
-## What is wave breaking?
+### What is wave breaking?
 
-## Why is wave breaking in the open ocean important?  
+### Why is wave breaking in the open ocean important?  
 
-## How do we observe and quantify wave breaking?
+### How do we observe and quantify wave breaking?
 
