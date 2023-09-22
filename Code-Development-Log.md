@@ -1,4 +1,4 @@
-Here, I will document the changes made to the wave-breaking statistic scripts. Additionally, questions/comments concerning data processing, potential mistakes, and possible improvements I can make to the code will be included.  
+Here, I will document the changes made to the wave-breaking statistic scripts. Additionally, questions/comments concerning data processing, potential mistakes, and possible improvements I can make to the code will be included. 
 
 ----
 ### Main.m 
@@ -24,3 +24,6 @@ Here, I will document the changes made to the wave-breaking statistic scripts. A
 **Comment** 
 1. Instead of using the standard deviation of the roll, pitch, and heading to figure out when the plane is turning off the flight line, the gradient of the roll pitch and heading (computed over 5-10 second intervals) may be used.
 3. I need to add the tuning parameters within the `trackSteady.m` to the function's arguments so they can be toggled from `Main.m`
+
+### Resources
+1. [Markdown Cheatsheet](https://github.com/tchapi/markdown-cheatsheet/blob/master/README.md)
