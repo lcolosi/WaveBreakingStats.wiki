@@ -21,9 +21,16 @@ Here, I will document the changes made to the wave-breaking statistic scripts. A
 **Questions**
 1. What does the time value represent in the EO files? Is it seconds of the week? Answer: The EO file reports GPS time. Recall GPS time consists of two quantities: a count of weeks and seconds of the week since 0 hours (midnight) Sunday 6 January 1980. Here, the EO file only reports the seconds of the week. GPS time progresses uniformly such that it does not account for leap seconds. Therefore, at the introduction of each leap second to UTC, it diverges from UTC. As of now, UTC time is 18 seconds ahead of GPS time. For more information, check out this [website](https://aviation.stackexchange.com/questions/90839/what-are-satellite-time-gps-time-and-utc-time). 
 
+2. Should we use `||` or `&&` logical statement for the abrupt attitude change criteria? Using the `||` operator is more strict and leads to shorter stable flight tracks. However, more abrupt changes are detected. Using the `&&` operator is less strict, however, this lets very abrupt changes in attitude pass undetected. 
+
+3. Should we be using the mean and standard deviation from the initial stable range (determined from maxPer and shift)? Yes, I think so.   
+ 
 **Comment** 
 1. Instead of using the standard deviation of the roll, pitch, and heading to figure out when the plane is turning off the flight line, the gradient of the roll pitch and heading (computed over 5-10 second intervals) may be used.
 3. I need to add the tuning parameters within the `trackSteady.m` to the function's arguments so they can be toggled from `Main.m`
+
+### plotOutTracks.m 
+Totally revamped the plotting function. I added a movie of the flight tracks and displayed stability criteria on roll, pitch, and trajectory time series plus added a spatial map of each flight track (full and stable section). See documentation in function for specifics. 
 
 ### Resources
 1. [Markdown Cheatsheet](https://github.com/tchapi/markdown-cheatsheet/blob/master/README.md)
