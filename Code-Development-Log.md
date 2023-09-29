@@ -44,15 +44,15 @@ Here, I will document the changes made to the wave-breaking statistic scripts. A
 ### 
 
 ### mean2D.m
-1. Removed unnecessary lines for computing the 2D moving average. 
-2. cleaned and documented. 
+1.No significant changes; cleaned and documented. 
 
+**Comment**
 I did not understand why these lines of code are included: 
 ```
 tempIm=ones(size(meanIm));
 tempIm=conv2(tempIm,k,'same');
 ```
-where `k` is the kernel matrix. This just leaves you with a ones matrix. The 2D convolution of the image and `k` is then divided by `tempIm` which changes nothing.
+where `k` is the kernel matrix. This leaves us with an array containing predominately ones except right along the boundary where there is a gradual decrease. Thus when the 2D convolution of the image and `k` is divided by `tempIm`, the edges of the 2D averaged image are underweighted. Is this done to avoid edge effects from the convolution? 
 
 ### Resources
 1. [Markdown Cheatsheet](https://github.com/tchapi/markdown-cheatsheet/blob/master/README.md)
