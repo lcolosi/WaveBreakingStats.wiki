@@ -83,7 +83,7 @@ I think this normalization helps to further equalize the image after the flat-fi
 
 **Comment** 
 1. I'm not sure what the point of this function is. The function saveImage removed the vignetting from the raw non-georeferenced images and then saved the images for georeferencing processing. This function, however, just seems to take the mean brightness image and normalize each pixel by the maximum mean brightness value which seems like an attempt to equalize the image. However, the images were already equalized in the saveImage function, so why would we have to do this again? 
-2. I removed some commented-out code, which follows the same steps that are used in the plotProcessedImages.m to illustrate how well the effectiveness of the high glint cropping. This commented-out code includes the following: 
+2. I removed some commented-out code, which follows the same steps that are used in the plotProcessedImages.m to illustrate the effectiveness of the high glint cropping. This commented-out code includes the following: 
 
 ```
 % Load jth image
@@ -105,6 +105,29 @@ a2=mean(a2(:),'omitnan')+(a2-mean(a2(:),'omitnan'))./stdIm(i).im*stdTemp;
 ```
 As suggested in the code above, this seems like an alternative way to remove vignetting from the image. But again, this is repetitive because saveImage already does this. Where does masking come into play in this code?  
  
+### det_Glint.m 
+1. Removed the following block of code: 
+
+```
+% Sort mean pixel brightness in ascending numerical order
+imTemp=sort(meanIm(i).im(:));
+
+imTemp=imTemp(1:floor(end/1));
+```
+
+This seems to be old code that excluded high brightness values when computing the median and standard deviation of the mean pixel brightness image. 
+
+2. The sun glint mask is a scalar value in the original code: 
+
+```
+Glint_mask = imStd*(stdMag+1)+imMedian;
+``` 
+
+where `imMedian` and `imStd` are the median and standard deviation of the mean pixel brightness image and `stdMag` is the number of standard deviations away from the median. The glint brightness threshold is defined very similarly: `Glint(i).list=imStd*stdMag+imMedian;` so this seems to be a mistake in the code. The sun glint mask is calculated in the plotProcessedImages.m function, so I implemented that code into the det_glint.m function. One thing I noticed though is that the det_glint.m loops through tracks and computes the glint brightness threshold and glint mask based on the mean pixel brightness image for each track. I think the glint mask needs to be computed for each individual image instead of using the same mask for the entire track. So maybe the glint mask should not be computed here? 
+
+### plotProcessedImages.m 
+1. No significant changes; cleaned and documented. 
+2. As mentioned in the det_glint.m section, the examples of images with the high-glint regions removed are computed using an alternative approach for removing the vignetting. Why don't we just load in the images processed from saveImage.m function?   
 
 ### Resources
 1. [Markdown Cheatsheet](https://github.com/tchapi/markdown-cheatsheet/blob/master/README.md)
