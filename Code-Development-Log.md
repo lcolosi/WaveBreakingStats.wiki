@@ -85,15 +85,29 @@ from the mean are suppressed while pixels with small deviations see very little 
 because the squared deviations are passed through a Gaussian filter, which acts to low pass filter its argument. So, in the end, it's the larger 
 scale fluctuations in brightness that are impacted by the normalization. 
 
-**Resolution: After talking to Teodor, I think my understanding here is correct. Teodor is actually now implementing another approach to remove vignetting which works better when the lighting is more consistent throughout the flight track. This approach does a better job when the lighting over the flight track is more variable. Instead of completely removing this first approach, we can keep both and apply one either one depending the variability of the lighting along the track. The variability of the lighting can be quantified by looking at the standard deviation of the mean brightness of the mean pixel brightness image. We just need to come up with a criteria or threshold.**
+**Resolution: After talking to Teodor, I think my understanding here is correct. Teodor is actually now implementing another approach to remove vignetting which works better when the lighting is more consistent throughout the flight track. In his new approach, no flat field correction is performed. Let $I$ be the raw grayscale image. The new approach consists of two steps: 
+   1.  Remove mean pixel brightness per pixel ($\overline{I}$) and replace it with the median value of the mean brightness image: 
 
-** Update: I implemented both algorithms to the code and set the threshold for significant brightness variability to sigBrightness = 3. I still need to test this. **
+$$
+\hat{I} = (I - \overline{I}) + \textrm{median}(\overline{I})
+$$
+
+   2. Normalize the deviation from the mean by the standard deviation of pixel brightness and replacing it with median standard deviation pixel brightness value: 
+
+$$
+\mathcal{I} = \langle \hat{I} \rangle + \bigg((\hat{I} - \langle \hat{I} \rangle)\cdot \frac{1}{\sigma_I}\bigg)\cdot \textrm{median}(\sigma_I)
+$$
+
+  To be clear with notation, $\langle \cdot \rangle$ is a spatial average, $\overline{\cdot}$ is a temporal average, and $\overline{I}$ and $\sigma_I$ are the mean and standard deviation of pixel brightness along a track respectively. This approach does a better job when the lighting over the flight track is more variable. Instead of completely removing this first approach, we can keep both and apply one either one depending the variability of the lighting along the track. The variability of the lighting can be quantified by looking at the standard deviation of the mean brightness of the mean pixel brightness image. We just need to come up with a criteria or threshold.**
+
+**Update: I implemented both algorithms to the code and set the threshold for significant brightness variability to sigBrightness = 3. I still need to test this.**
 
 ### saveImageMask.m 
 1. No significant changes; Cleaned and documented. 
 
 **Comment** 
-1. I'm not sure what the point of this function is. The function saveImage removed the vignetting from the raw non-georeferenced images and then saved the images for georeferencing processing. This function, however, just seems to take the mean brightness image and normalize each pixel by the maximum mean brightness value which seems like an attempt to equalize the image. However, the images were already equalized in the saveImage function, so why would we have to do this again? 
+1. I'm not sure what the point of this function is. The function saveImage removed the vignetting from the raw non-georeferenced images and then saved the images for georeferencing processing. This function, however, just seems to take the mean brightness image and normalize each pixel by the maximum mean brightness value which seems like an attempt to equalize the image. However, the images were already equalized in the saveImage function, so why would we have to do this again? **Resolution: This function identifies high sun glint regions in each image for each track. More specifically, this function normalizes each image for a given track by the maximum brightness in the image and saves them in a new tif file. The output of this function will be georeferenced using Trimble. Then, using the glint brightness threshold from det_glint.m script, the high sun glint region will be identified for each georeferenced image. The mask associated with this region will be applied to the georeferenced image with vignetting removed.**
+
 2. I removed some commented-out code, which follows the same steps that are used in the plotProcessedImages.m to illustrate the effectiveness of the high glint cropping. This commented-out code includes the following: 
 
 ```
@@ -114,7 +128,7 @@ a2=a-meanIm(i).im+meanTemp;
 % Remove vignetting
 a2=mean(a2(:),'omitnan')+(a2-mean(a2(:),'omitnan'))./stdIm(i).im*stdTemp;
 ```
-As suggested in the code above, this seems like an alternative way to remove vignetting from the image. But again, this is repetitive because saveImage already does this. Where does masking come into play in this code?  
+As suggested in the code above, this seems like an alternative way to remove vignetting from the image. But again, this is repetitive because saveImage already does this. Where does masking come into play in this code?  **Resolution: This is the alternative approach for removing vignetting from an image. See notes from saveImage.m for more details.**
  
 ### det_Glint.m 
 1. Removed the following block of code: 
