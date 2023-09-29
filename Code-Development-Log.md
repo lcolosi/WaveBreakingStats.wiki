@@ -78,5 +78,33 @@ $$
 
 I think this normalization helps to further equalize the image after the flat-field correction. Through the normalization, pixels with large deviations from the mean are suppressed while pixels with small deviations see very little change. However, this smoothing effect happens more at larger scales because the squared deviations are passed through a Gaussian filter, which acts to low pass filter its argument. So, in the end, it's the larger scale fluctuations in brightness that are impacted by the normalization. 
 
+### saveImageMask.m 
+1. No significant changes; Cleaned and documented. 
+
+**Comment** 
+1. I'm not sure what the point of this function is. The function saveImage removed the vignetting from the raw non-georeferenced images and then saved the images for georeferencing processing. This function, however, just seems to take the mean brightness image and normalize each pixel by the maximum mean brightness value which seems like an attempt to equalize the image. However, the images were already equalized in the saveImage function, so why would we have to do this again? 
+2. I removed some commented-out code, which follows the same steps that are used in the plotProcessedImages.m to illustrate how well the effectiveness of the high glint cropping. This commented-out code includes the following: 
+
+```
+% Load jth image
+a=imread([dirRaw D_Im(imNum(j)).name]);
+
+% Convert RGB image to grayscale and pixel values to double
+a=double(im2gray(a));
+
+% Compute the median of the mean and standard deviation images 
+meanTemp=median(meanIm(i).im(:),'omitnan');
+stdTemp=median(stdIm(i).im(:),'omitnan');
+                
+% Remove mean pixel brightness and add spatial median of 
+% mean pixel brightness to equalize image 
+a2=a-meanIm(i).im+meanTemp;
+
+% Remove vignetting
+a2=mean(a2(:),'omitnan')+(a2-mean(a2(:),'omitnan'))./stdIm(i).im*stdTemp;
+```
+As suggested in the code above, this seems like an alternative way to remove vignetting from the image. But again, this is repetitive because saveImage already does this. Where does masking come into play in this code?  
+ 
+
 ### Resources
 1. [Markdown Cheatsheet](https://github.com/tchapi/markdown-cheatsheet/blob/master/README.md)
