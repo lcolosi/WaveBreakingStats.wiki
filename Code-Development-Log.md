@@ -73,21 +73,21 @@ $$
 \hat{I}^2 = G[(I - \langle I \rangle)^2]
 $$
 
-     Thus, the normalization of the flat field image, denoted as $\mathcal{I}$, is given by the following: 
+Thus, the normalization of the flat field image, denoted as $\mathcal{I}$, is given by the following: 
 
 $$
 \mathcal{I} = \langle I \rangle + \frac{1}{\sqrt{\frac{\hat{I}^2}{\langle \hat{I}^2 \rangle}}} \big(I - \langle I \rangle\big) = \langle I \rangle + 
 \sqrt{\frac{\langle \hat{I}^2 \rangle}{\hat{I}^2}} \big(I - \langle I \rangle\big)
 $$ 
 
-    I think this normalization helps to further equalize the image after the flat-field correction. Through normalization, pixels with large deviations 
-    from the mean are suppressed while pixels with small deviations see very little change. However, this smoothing effect happens more at larger scales 
-    because the squared deviations are passed through a Gaussian filter, which acts to low pass filter its argument. So, in the end, it's the larger 
-    scale fluctuations in brightness that are impacted by the normalization. 
+I think this normalization helps to further equalize the image after the flat-field correction. Through normalization, pixels with large deviations 
+from the mean are suppressed while pixels with small deviations see very little change. However, this smoothing effect happens more at larger scales 
+because the squared deviations are passed through a Gaussian filter, which acts to low pass filter its argument. So, in the end, it's the larger 
+scale fluctuations in brightness that are impacted by the normalization. 
 
-    **Resolution: After talking to Teodor, I think my understanding here is correct. Teodor is actually now implementing another approach to remove vignetting which works better when the lighting is more consistent throughout the flight track. This approach does a better job when the lighting over the flight track is more variable. Instead of completely removing this first approach, we can keep both and apply one either one depending the variability of the lighting along the track. The variability of the lighting can be quantified by looking at the standard deviation of the mean brightness of the mean pixel brightness image. We just need to come up with a criteria or threshold.**
+**Resolution: After talking to Teodor, I think my understanding here is correct. Teodor is actually now implementing another approach to remove vignetting which works better when the lighting is more consistent throughout the flight track. This approach does a better job when the lighting over the flight track is more variable. Instead of completely removing this first approach, we can keep both and apply one either one depending the variability of the lighting along the track. The variability of the lighting can be quantified by looking at the standard deviation of the mean brightness of the mean pixel brightness image. We just need to come up with a criteria or threshold.**
 
-    ** Update: I implemented both algorithms to the code and set the threshold for significant brightness variability to sigBrightness = 3. I still need to test this. **
+** Update: I implemented both algorithms to the code and set the threshold for significant brightness variability to sigBrightness = 3. I still need to test this. **
 
 ### saveImageMask.m 
 1. No significant changes; Cleaned and documented. 
