@@ -64,11 +64,19 @@ where `k` is the kernel matrix. This leaves us with an array containing predomin
 **Comment**
 1. I don't fully understand how the vignette removal and equalization work. There seem to be two steps in this process: 
    1. A flat-filed correction, which does a good job of equalizing the image and removing the effects of the vignetting. 
-   2. Normalizing the flat-field corrected image (or more specifically, its deviations from the mean) by the square root of the 
+   2. Normalizing the flat-field corrected image (or more specifically, its deviations from the mean) by the square root of the 2D Gaussian filter squared deviations of the image from the mean. To write this more clearly, let $I$ be the flat-field corrected image of the sea surface and $\langle I \rangle$ be the mean image brightness (i.e., the average pixel brightness across $I$). A 2D Gaussian filter $G[\cdot]$ is applied to the square deviations of $I$ from the mean: 
 
 $$
-I = 0
+\hat{I}^2 = G[(I - \langle I \rangle)^2]
+$$
+
+Thus, the normalization of the flat field image, denoted as $\mathcal{I}$, is given by the following: 
+
+$$
+\mathcal{I} = \langle I \rangle + \frac{1}{\sqrt{\frac{\hat{I}^2}{\langle \hat{I}^2 \rangle}}} \big(I - \langle I \rangle\big) = \langle I \rangle + \sqrt{\frac{\langle \hat{I}^2 \rangle}{\hat{I}^2}} \big(I - \langle I \rangle\big)
 $$ 
+
+I think this normalization helps to further equalize the image after the flat-field correction. Through the normalization, pixels with large deviations from the mean are suppressed while pixels with small deviations see very little change. However, this smoothing effect happens more at larger scales because the squared deviations are passed through a Gaussian filter, which acts to low pass filter its argument. So, in the end, it's the larger scale fluctuations in brightness that are impacted by the normalization. 
 
 ### Resources
 1. [Markdown Cheatsheet](https://github.com/tchapi/markdown-cheatsheet/blob/master/README.md)
