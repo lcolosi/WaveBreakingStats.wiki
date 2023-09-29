@@ -100,7 +100,7 @@ $$
 
   To be clear with notation, $\langle \cdot \rangle$ is a spatial average, $\overline{\cdot}$ is a temporal average, and $\overline{I}$ and $\sigma_I$ are the mean and standard deviation of pixel brightness along a track respectively. This approach does a better job when the lighting over the flight track is more variable. Instead of completely removing this first approach, we can keep both and apply one either one depending the variability of the lighting along the track. The variability of the lighting can be quantified by looking at the standard deviation of the mean brightness of the mean pixel brightness image. We just need to come up with a criteria or threshold.**
 
-**Update: I implemented both algorithms to the code and set the threshold for significant brightness variability to sigBrightness = 3. I still need to test this.**
+**Update: I implemented both algorithms in the code and set the threshold for significant brightness variability to `sigBrightness = 3`. I still need to test this.**
 
 ### saveImageMask.m 
 1. No significant changes; Cleaned and documented. 
