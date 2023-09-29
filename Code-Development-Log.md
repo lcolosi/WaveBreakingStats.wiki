@@ -44,7 +44,7 @@ Here, I will document the changes made to the wave-breaking statistic scripts. A
 ### determineMeanStd.m 
 1. Added waitbars for monitoring the progress in the parallel computing for loop.
 2. Fixed conditional statement to search for outliers (line 125) when computing mean and standard deviation brightness images. The original code let all images pass. Now, only images that are not flagged as having outliers can continue.
-3. Changed from computing population standard deviation to sample standard deviation for the std brightness image.  
+3. Changed from computing population standard deviation to sample standard deviation for the std brightness image. **Resolution: After talking to Teodor, we decided to compute the population standard deviation. Our justification is that track constitutes an entire population, not just a sample of a larger population.**  
 
 ### mean2D.m
 1.No significant changes; cleaned and documented. 
@@ -55,28 +55,39 @@ Here, I will document the changes made to the wave-breaking statistic scripts. A
 tempIm=ones(size(meanIm));
 tempIm=conv2(tempIm,k,'same');
 ```
-where `k` is the kernel matrix. This leaves us with an array containing predominately ones except right along the boundary where there is a gradual decrease. Thus, when the 2D convolution of the image and `k` is divided by `tempIm`, the edges of the 2D averaged image is underweighted. Is this done to avoid edge effects from the convolution? 
+where `k` is the kernel matrix. This leaves us with an array containing predominately ones except right along the boundary where there is a gradual decrease. Thus, when the 2D convolution of the image and `k` is divided by `tempIm`, the edges of the 2D averaged image is underweighted. Is this done to avoid edge effects from the convolution? **Answer: Yes, exactly.**
 
 ### saveImage.m 
 1. Cleaned and documented. 
-2. Added waitbar for looping through tracks and parallel computing for loop. 
+2. Added a waitbar for looping through tracks and parallel computing for loop. 
 
 **Comment**
 1. I don't fully understand how the vignette removal and equalization work. There seem to be two steps in this process: 
    1. A flat-filed correction, which does a good job of equalizing the image and removing the effects of the vignetting. 
-   2. Normalizing the flat-field corrected image (or more specifically, its deviations from the mean) by the square root of the 2D Gaussian filter squared deviations of the image from the mean. To write this more clearly, let $I$ be the flat-field corrected image of the sea surface and $\langle I \rangle$ be the mean image brightness (i.e., the average pixel brightness across $I$). A 2D Gaussian filter $G[\cdot]$ is applied to the square deviations of $I$ from the mean: 
+   2. Normalizing the flat-field corrected image (or more specifically, its deviations from the mean) by the square root of the 2D Gaussian filter 
+      squared deviations of the image from the mean. To write this more clearly, let $I$ be the flat-field corrected image of the sea surface and 
+      $\langle I \rangle$ be the mean image brightness (i.e., the average pixel brightness across $I$). A 2D Gaussian filter $G[\cdot]$ is applied to the 
+       square deviations of $I$ from the mean: 
 
 $$
 \hat{I}^2 = G[(I - \langle I \rangle)^2]
 $$
 
-Thus, the normalization of the flat field image, denoted as $\mathcal{I}$, is given by the following: 
+     Thus, the normalization of the flat field image, denoted as $\mathcal{I}$, is given by the following: 
 
 $$
-\mathcal{I} = \langle I \rangle + \frac{1}{\sqrt{\frac{\hat{I}^2}{\langle \hat{I}^2 \rangle}}} \big(I - \langle I \rangle\big) = \langle I \rangle + \sqrt{\frac{\langle \hat{I}^2 \rangle}{\hat{I}^2}} \big(I - \langle I \rangle\big)
+\mathcal{I} = \langle I \rangle + \frac{1}{\sqrt{\frac{\hat{I}^2}{\langle \hat{I}^2 \rangle}}} \big(I - \langle I \rangle\big) = \langle I \rangle + 
+\sqrt{\frac{\langle \hat{I}^2 \rangle}{\hat{I}^2}} \big(I - \langle I \rangle\big)
 $$ 
 
-I think this normalization helps to further equalize the image after the flat-field correction. Through the normalization, pixels with large deviations from the mean are suppressed while pixels with small deviations see very little change. However, this smoothing effect happens more at larger scales because the squared deviations are passed through a Gaussian filter, which acts to low pass filter its argument. So, in the end, it's the larger scale fluctuations in brightness that are impacted by the normalization. 
+    I think this normalization helps to further equalize the image after the flat-field correction. Through normalization, pixels with large deviations 
+    from the mean are suppressed while pixels with small deviations see very little change. However, this smoothing effect happens more at larger scales 
+    because the squared deviations are passed through a Gaussian filter, which acts to low pass filter its argument. So, in the end, it's the larger 
+    scale fluctuations in brightness that are impacted by the normalization. 
+
+    **Resolution: After talking to Teodor, I think my understanding here is correct. Teodor is actually now implementing another approach to remove vignetting which works better when the lighting is more consistent throughout the flight track. This approach does a better job when the lighting over the flight track is more variable. Instead of completely removing this first approach, we can keep both and apply one either one depending the variability of the lighting along the track. The variability of the lighting can be quantified by looking at the standard deviation of the mean brightness of the mean pixel brightness image. We just need to come up with a criteria or threshold.**
+
+    ** Update: I implemented both algorithms to the code and set the threshold for significant brightness variability to sigBrightness = 3. I still need to test this. **
 
 ### saveImageMask.m 
 1. No significant changes; Cleaned and documented. 
