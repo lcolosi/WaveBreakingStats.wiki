@@ -38,21 +38,37 @@ Here, I will document the changes made to the wave-breaking statistic scripts. A
 1. No major changes; cleaned and documented function.
 
 ### getImMeanStd.m 
-1. Added waitbars for monitoring progress in tracks for loop and parallel computing for loop. 
+1. Added waitbars for monitoring the progress in tracks for loop.  
 2. No major changes; cleaned and documented function.
 
-### 
+### determineMeanStd.m 
+1. Added waitbars for monitoring the progress in the parallel computing for loop.
+2. Fixed conditional statement to search for outliers (line 125) when computing mean and standard deviation brightness images. The original code let all images pass. Now, only images that are not flagged as having outliers can continue.
+3. Changed from computing population standard deviation to sample standard deviation for the std brightness image.  
 
 ### mean2D.m
 1.No significant changes; cleaned and documented. 
 
 **Comment**
-I did not understand why these lines of code are included: 
+1. I do not completely understand why we compute the following: 
 ```
 tempIm=ones(size(meanIm));
 tempIm=conv2(tempIm,k,'same');
 ```
-where `k` is the kernel matrix. This leaves us with an array containing predominately ones except right along the boundary where there is a gradual decrease. Thus when the 2D convolution of the image and `k` is divided by `tempIm`, the edges of the 2D averaged image are underweighted. Is this done to avoid edge effects from the convolution? 
+where `k` is the kernel matrix. This leaves us with an array containing predominately ones except right along the boundary where there is a gradual decrease. Thus, when the 2D convolution of the image and `k` is divided by `tempIm`, the edges of the 2D averaged image is underweighted. Is this done to avoid edge effects from the convolution? 
+
+### saveImage.m 
+1. Cleaned and documented. 
+2. Added waitbar for looping through tracks and parallel computing for loop. 
+
+**Comment**
+1. I don't fully understand how the vignette removal and equalization work. There seem to be two steps in this process: 
+   1. A flat-filed correction, which does a good job of equalizing the image and removing the effects of the vignetting. 
+   2. Normalizing the flat-field corrected image (or more specifically, its deviations from the mean) by the square root of the 
+
+$$
+I = 0
+$$ 
 
 ### Resources
 1. [Markdown Cheatsheet](https://github.com/tchapi/markdown-cheatsheet/blob/master/README.md)
