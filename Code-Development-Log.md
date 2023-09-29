@@ -152,7 +152,7 @@ where `imMedian` and `imStd` are the median and standard deviation of the mean p
 
 ### plotProcessedImages.m 
 1. No significant changes; cleaned and documented. 
-2. As mentioned in the det_glint.m section, the examples of images with the high-glint regions removed are computed using an alternative approach for removing the vignetting. Why don't we just load in the images processed from saveImage.m function?   
+2. As mentioned in the det_glint.m section, the examples of images with the high-glint regions removed are computed using an alternative approach for removing the vignetting. Why don't we just load in the images processed from saveImage.m function?  **Answer: This is the constant lighting approach for removing vignetting. We could, but I think it's pretty straightforward the way it is and it would not increase the speed of the program by much.** 
 
 ### Resources
 1. [Markdown Cheatsheet](https://github.com/tchapi/markdown-cheatsheet/blob/master/README.md)
