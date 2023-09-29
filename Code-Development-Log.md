@@ -4,6 +4,8 @@ Here, I will document the changes made to the wave-breaking statistic scripts. A
 ### Main.m 
 1. Moved [documentation](https://github.com/lcolosi/WaveBreakingStats/tree/main/src) to the Github repository.
 2. Consolidated plug-and-play parameters to the beginning of the script. 
+3. Added progress statements to each section of code (displayed in the command window).
+3. Clean code (except for functions in the georeferencing section) up until the brightness threshold section (I started this section, but I need to complete the georeferencing section before moving on).
 
 ### TrackSteady.m 
 1. Removed the previous approach for averaging heading (adding 360 to values close to the wrapping point). Now, the mean angle is computed from the average cosine and sine values of the heading angle. The standard deviation of the heading is computed using the Yamartino method. The mean and standard deviation of roll and pitch are computed using simply the mean and standard deviation function built-in Matlab (the roll and pitch don't approach the wrapping point).
@@ -27,14 +29,30 @@ Here, I will document the changes made to the wave-breaking statistic scripts. A
  
 **Comment** 
 1. Instead of using the standard deviation of the roll, pitch, and heading to figure out when the plane is turning off the flight line, the gradient of the roll pitch and heading (computed over 5-10 second intervals) may be used.
-2. I need to add the tuning parameters within the `trackSteady.m` to the function's arguments so they can be toggled from `Main.m`
 
 ### plotOutTracks.m 
-Totally revamped the plotting function. I added a movie of the flight tracks and displayed stability criteria on roll, pitch, and trajectory time series plus added a spatial map of each flight track (full and stable section). See documentation in function for specifics. 
+1. Added a movie of the flight tracks. 
+2. Displayed stability criteria on top of roll, pitch, and trajectory time series and added a spatial map of each flight track (full and stable section). 3. Plotted UTC time intervals associated with each track and their associated stable flight period.
 
-**Questions**
-1. How do you convert from seconds of the week to UTC time? I'm struggling to do this for the time series plots for roll, pitch, and heading. 
-2. Why is the GPS time for 20210519 fluctuating so much with multiple gaps?  
+### DefineTracksIm.m 
+1. No major changes; cleaned and documented function.
+
+### getImMeanStd.m 
+1. Added waitbars for monitoring progress in tracks for loop and parallel computing for loop. 
+2. No major changes; cleaned and documented function.
+
+### 
+
+### mean2D.m
+1. Removed unnecessary lines for computing the 2D moving average. 
+2. cleaned and documented. 
+
+I did not understand why these lines of code are included: 
+```
+tempIm=ones(size(meanIm));
+tempIm=conv2(tempIm,k,'same');
+```
+where `k` is the kernel matrix. This just leaves you with a ones matrix. The 2D convolution of the image and `k` is then divided by `tempIm` which changes nothing.
 
 ### Resources
 1. [Markdown Cheatsheet](https://github.com/tchapi/markdown-cheatsheet/blob/master/README.md)
