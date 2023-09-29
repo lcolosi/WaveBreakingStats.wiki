@@ -140,7 +140,7 @@ imTemp=sort(meanIm(i).im(:));
 imTemp=imTemp(1:floor(end/1));
 ```
 
-This seems to be old code that excluded high brightness values when computing the median and standard deviation of the mean pixel brightness image. 
+This seems to be old code that excluded high brightness values when computing the median and standard deviation of the mean pixel brightness image. **Resolution: After talking with Teodor, this has been verified.**
 
 2. The sun glint mask is a scalar value in the original code: 
 
@@ -148,7 +148,7 @@ This seems to be old code that excluded high brightness values when computing th
 Glint_mask = imStd*(stdMag+1)+imMedian;
 ``` 
 
-where `imMedian` and `imStd` are the median and standard deviation of the mean pixel brightness image and `stdMag` is the number of standard deviations away from the median. The glint brightness threshold is defined very similarly: `Glint(i).list=imStd*stdMag+imMedian;` so this seems to be a mistake in the code. The sun glint mask is calculated in the plotProcessedImages.m function, so I implemented that code into the det_glint.m function. One thing I noticed though is that the det_glint.m loops through tracks and computes the glint brightness threshold and glint mask based on the mean pixel brightness image for each track. I think the glint mask needs to be computed for each individual image instead of using the same mask for the entire track. So maybe the glint mask should not be computed here? 
+where `imMedian` and `imStd` are the median and standard deviation of the mean pixel brightness image and `stdMag` is the number of standard deviations away from the median. The glint brightness threshold is defined very similarly: `Glint(i).list=imStd*stdMag+imMedian;` so this seems to be a mistake in the code. The sun glint mask is calculated in the plotProcessedImages.m function, so I implemented that code into the det_glint.m function. One thing I noticed though is that the det_glint.m loops through tracks and computes the glint brightness threshold and glint mask based on the mean pixel brightness image for each track. I think the glint mask needs to be computed for each individual image instead of using the same mask for the entire track. So maybe the glint mask should not be computed here? **Resolution: Yes, I am going to remove `Glint_mask` from the function.**
 
 ### plotProcessedImages.m 
 1. No significant changes; cleaned and documented. 
