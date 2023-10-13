@@ -5,7 +5,7 @@ Here, I will document the changes made to the wave-breaking statistic scripts. A
 1. Moved [documentation](https://github.com/lcolosi/WaveBreakingStats/tree/main/src) to the Github repository.
 2. Consolidated plug-and-play parameters to the beginning of the script. 
 3. Added progress statements to each section of code (displayed in the command window).
-3. Clean code (except for functions in the georeferencing section) up until the brightness threshold section (I started this section, but I need to complete the georeferencing section before moving on).
+3. Cleaned and documented code up until the brightness threshold section. I am actively cleaning and documenting the brightness threshold section. 
 
 ### TrackSteady.m 
 1. Removed the previous approach for averaging heading (adding 360 to values close to the wrapping point). Now, the mean angle is computed from the average cosine and sine values of the heading angle. The standard deviation of the heading is computed using the Yamartino method. The mean and standard deviation of roll and pitch are computed using simply the mean and standard deviation function built-in Matlab (the roll and pitch don't approach the wrapping point).
@@ -60,6 +60,7 @@ where `k` is the kernel matrix. This leaves us with an array containing predomin
 ### saveImage.m 
 1. Cleaned and documented. 
 2. Added a waitbar for looping through tracks and parallel computing for loop. 
+3. Changed code to only process images during the stable flight period. Originally, the code processed every image recorded on the flight line. This will save computing time because images from the unstable flight period are not used to compute lambda of c. 
 
 **Comment**
 1. I don't fully understand how the vignette removal and equalization work. There seem to be two steps in this process: 
@@ -102,11 +103,18 @@ $$
 
 **Update: I implemented both algorithms in the code and set the threshold for significant brightness variability to `sigBrightness = 3`. I still need to test this.**
 
+**Question**
+1. What is a good reference that provides scientific backing to this vignette removal/image equalization approach used in the saveImage.m function? If no good references exist, did we just empirically arrive at this approach? If so, how do we rigorously and quantitatively validate this technique?
+
 ### saveImageMask.m 
-1. No significant changes; Cleaned and documented. 
+1. Cleaned and documented. 
+2. Added a waitbar for looping through tracks and parallel computing for loop. 
+3. Changed code to only process images during the stable flight period. Originally, the code processed every image recorded on the flight line. This will save computing time because images from the unstable flight period are not used to compute lambda of c. 
 
 **Comment** 
 1. I'm not sure what the point of this function is. The function saveImage removed the vignetting from the raw non-georeferenced images and then saved the images for georeferencing processing. This function, however, just seems to take the mean brightness image and normalize each pixel by the maximum mean brightness value which seems like an attempt to equalize the image. However, the images were already equalized in the saveImage function, so why would we have to do this again? **Resolution: This function identifies high sun glint regions in each image for each track. More specifically, this function normalizes each image for a given track by the maximum brightness in the image and saves them in a new tif file. The output of this function will be georeferenced using Trimble. Then, using the glint brightness threshold from det_glint.m script, the high sun glint region will be identified for each georeferenced image. The mask associated with this region will be applied to the georeferenced image with vignetting removed.**
+
+**Objection**: The resolution is not totally accurate. As stated in the comment, this function takes the **mean brightness image** and normalizes each pixel by the maximum mean brightness value. Then it assigns this normalized image as the mask for each image along the stable flight track. So each image has the same high sun-glint mask. This would only work if the lighting along the track is consistent through the flight track. We are using the mean brightness image which would help account for some variability, but I don't know if this is the best approach. Why do we not normalize each image by its own maximum brightness value? 
 
 2. I removed some commented-out code, which follows the same steps that are used in the plotProcessedImages.m to illustrate the effectiveness of the high glint cropping. This commented-out code includes the following: 
 
@@ -129,6 +137,9 @@ a2=a-meanIm(i).im+meanTemp;
 a2=mean(a2(:),'omitnan')+(a2-mean(a2(:),'omitnan'))./stdIm(i).im*stdTemp;
 ```
 As suggested in the code above, this seems like an alternative way to remove vignetting from the image. But again, this is repetitive because saveImage already does this. Where does masking come into play in this code?  **Resolution: This is the alternative approach for removing vignetting from an image. See notes from saveImage.m for more details.**
+
+**Question**
+1. What is a good reference that provides scientific backing to this high sun-glint identification approach used in the saveImageMask.m function? If no good references exist, did we just empirically arrive at this approach? If so, how do we rigorously and quantitatively validate this technique?  
  
 ### det_Glint.m 
 1. Removed the following block of code: 
@@ -153,6 +164,18 @@ where `imMedian` and `imStd` are the median and standard deviation of the mean p
 ### plotProcessedImages.m 
 1. No significant changes; cleaned and documented. 
 2. As mentioned in the det_glint.m section, the examples of images with the high-glint regions removed are computed using an alternative approach for removing the vignetting. Why don't we just load in the images processed from saveImage.m function?  **Answer: This is the constant lighting approach for removing vignetting. We could, but I think it's pretty straightforward the way it is and it would not increase the speed of the program by much. The problem her though is that we should use the approach that was implemented in the saveImage program. I need to incorporate this.** 
+
+### buildBat.m 
+1. Cleaned and documented. 
+2. Removed all code that was used for cameras other than the flare video camera and which involved multiple flight tracks. The `buildbat.m` functions is developed to only build .prj, .XML, and batch files for processing video camera images. Nick Statom has code that automates this process for other cameras. Furthermore, we run trimble track by track, so there is no need to keep lines of code designed to process multiple track lines at once. 
+3. Integrated code from Nick updated buildbat script. The main adjustment includes setting the resolution of the output images. 
+
+### buildBatMask.m 
+1. Deleted function. It was exactly the same as buildBat.m besides two lines of code that specified the directory of the output files. 
+
+### global_Thresh.m 
+
+### local_Thresh.m  
 
 ### Resources
 1. [Markdown Cheatsheet](https://github.com/tchapi/markdown-cheatsheet/blob/master/README.md)
