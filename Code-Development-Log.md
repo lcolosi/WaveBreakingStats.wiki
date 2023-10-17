@@ -20,6 +20,8 @@ Here, I will document the changes made to the wave-breaking statistic scripts. A
     1. There is no reason I can tell for adding 1 or 2 to `t*std`. The addition was removed. 
     2. For the roll and pitch abrupt changes, the standard deviation of the heading was used for the 7-second criteria. The standard deviations of the roll and pitch respectively are now being used. 
 
+3. Added code that checks for steps in the time series. This is to catch cases where the GPS connection fails while in flight and the time stamps of the EO file get off. This doesn't happen very often, but it's a good thing to check for nonetheless. Note: Nick checks the time stamps on the EO file during the boresight while also making sure they line up with the image files from the camera. 
+
 **Questions**
 1. What does the time value represent in the EO files? Is it seconds of the week? **Answer: The EO file reports GPS time. Recall GPS time consists of two quantities: a count of weeks and seconds of the week since 0 hours (midnight) Sunday 6 January 1980. Here, the EO file only reports the seconds of the week. GPS time progresses uniformly such that it does not account for leap seconds. Therefore, at the introduction of each leap second to UTC, it diverges from UTC. As of now, UTC time is 18 seconds ahead of GPS time. For more information, check out this [website](https://aviation.stackexchange.com/questions/90839/what-are-satellite-time-gps-time-and-utc-time).** 
 
