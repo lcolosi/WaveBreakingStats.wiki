@@ -35,7 +35,25 @@ Here, I will document the changes made to the wave-breaking statistic scripts. A
 2. Displayed stability criteria on top of roll, pitch, and trajectory time series and added a spatial map of each flight track (full and stable section). 3. Plotted UTC time intervals associated with each track and their associated stable flight period.
 
 ### DefineTracksIm.m 
-1. No major changes; cleaned and documented function.
+1. Cleaned and documented function.
+2. Removed boolean variables and put in place error statements to check any inconsistencies between the EO and image files. I added a conditional statement and error statement that compares the EO file and image start and end time indices of the full flight track. If they are inconsistent, then an error is thrown. This conditional statement allows us to change the variables `beginDif` and `endDif` used in the image file for loop: 
+
+*Old code*
+```     
+beginDif=tracks_Im(i).Indices(1)+trackTag(i).range(1)-tracks(i).Indices(1);
+endDif=tracks_Im(i).Indices(2)+trackTag(i).range(2)-tracks(i).Indices(2);
+```
+
+*New code*
+```
+beginSP = trackTag(i).range(1);
+endSP = trackTag(i).range(2);
+```
+
+This *old code* accounted for any differences in the full track start and end indices between the EO file and image. However, this is not necessary if we know `tracks_Im(i).Indices(1)` is equal to `tracks(i).Indices(1)` and same of the end indices.  
+
+**Questions**
+1. I want to make sure that the image file corresponds to the right EO file value. The track and image number for the image files are obtained from the image's file name `MASS_VIDEO_trackNumber_imageNumber`. For the EO file, the track and image number are saved in the EO file as the filename of the image. I think we are fine here. 
 
 ### getImMeanStd.m 
 1. Added waitbars for monitoring the progress in tracks for loop.  
