@@ -52,8 +52,8 @@ endSP = trackTag(i).range(2);
 
 This *old code* accounted for any differences in the full track start and end indices between the EO file and image. However, this is not necessary if we know `tracks_Im(i).Indices(1)` is equal to `tracks(i).Indices(1)` and same of the end indices.  
 
-**Questions**
-1. I want to make sure that the image file corresponds to the right EO file value. The track and image number for the image files are obtained from the image's file name `MASS_VIDEO_trackNumber_imageNumber`. For the EO file, the track and image number are saved in the EO file as the filename of the image. I think we are fine here. 
+**Comment**
+1. I want to make sure that the image file corresponds to the right EO file value. The track and image number for the image files are obtained from the image's file name `MASS_VIDEO_trackNumber_imageNumber`. For the EO file, the track and image number are saved in the EO file as the filename of the image. I believe this filename comes from when Nick interpolates the EO variables onto the time series of image files. So if the interpolation is done properly, these should be consistent and we should indeed be matching the image file to the proper EO file value.  
 
 ### getImMeanStd.m 
 1. Added waitbars for monitoring the progress in tracks for loop.  
